@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mes dépenses</title>
+<meta name="description" content="Suivi personnel de dépenses">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dépenses">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky"></div><div class="halo" id="halo"></div>
+<div class="app">
+<header>
+ <div class="who"><h1>Mes dépenses</h1><button id="sync" hidden><i></i><span></span></button></div>
+ <nav class="glass" id="nav" aria-label="Onglets"></nav>
+ <button class="cta add" data-act="expense" aria-label="Ajouter une dépense"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Dépense</b></button>
+ <button class="gear glass" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg></button>
+</header>
+<main id="main"></main>
+</div>
+
+<dialog id="dExpense" aria-labelledby="tExpense"><form method="dialog" novalidate>
+ <h2 id="tExpense"></h2>
+ <label class="f">Montant en €<input class="big" name="amount" id="xAmount" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+ <fieldset><legend>Catégorie</legend><div class="cats" data-cats></div></fieldset>
+ <label class="f">Note (facultatif)<input name="note" id="xNote" maxlength="60" autocomplete="off"></label>
+ <label class="f">Date<input name="date" id="xDate" type="date"></label>
+ <p class="err" role="alert"></p>
+ <div class="acts"><button type="button" class="del" data-del>Supprimer</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dFixed" aria-labelledby="tFixed"><form method="dialog" novalidate>
+ <h2 id="tFixed"></h2><p class="mut" id="fNote"></p>
+ <label class="f">Nom<input name="name" maxlength="40" autocomplete="off" placeholder="Loyer"></label>
+ <div class="pair"><label class="f">Montant en €<input name="amount" inputmode="decimal" autocomplete="off" placeholder="620"></label><label class="f">Jour du mois<input name="day" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="1"></label></div>
+ <fieldset><legend>Catégorie</legend><div class="cats" data-cats></div></fieldset>
+ <label class="f" id="fFrom">À partir de<select name="from"></select></label>
+ <p class="err" role="alert"></p>
+ <div class="acts"><button type="button" class="del" data-del>Arrêter</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dStop" aria-labelledby="tStop">
+ <h2 id="tStop"></h2>
+ <div class="stack"><button type="button" class="cta" id="stopKeep">Arrêter et garder l'historique</button><button type="button" class="ghost" id="stopErase"></button><button type="button" class="ghost" data-close>Annuler</button></div>
+ <p class="mut" id="stopNote"></p>
+</dialog>
+
+<dialog id="dBudget" aria-labelledby="tBudget"><form method="dialog" novalidate>
+ <h2 id="tBudget"></h2>
+ <label class="f">Limite par mois en €<input name="amount" inputmode="decimal" autocomplete="off" placeholder="150"></label>
+ <p class="mut" id="bNote"></p>
+ <p class="err" role="alert"></p>
+ <div class="acts"><button type="button" class="del" data-del>Enlever</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dPlan" aria-labelledby="tPlan"><form method="dialog" novalidate>
+ <h2 id="tPlan">Revenus et épargne</h2><p class="mut" id="pNote"></p>
+ <label class="f">Ce que je gagne par mois en €<input name="income" inputmode="decimal" autocomplete="off" placeholder="1 850"></label>
+ <label class="f">Ce que je veux mettre de côté en €<input name="saving" inputmode="decimal" autocomplete="off" placeholder="200"></label>
+ <label class="check"><input type="checkbox" name="once"><span>Seulement pour ce mois-là</span></label>
+ <p class="err" role="alert"></p>
+ <div class="acts"><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dSettings" aria-labelledby="tSettings">
+ <h2 id="tSettings">Réglages</h2>
+ <h3 style="margin:0 0 4px;font-size:16px">Revenus et épargne</h3><p class="mut" id="setPlan"></p><div class="btns"><button class="ghost" data-act="plan">Modifier</button></div>
+ <div class="sec"><h3>Synchronisation</h3><div id="syncCard"></div></div>
+ <div class="sec"><h3>Mes données</h3><p class="mut">L'export crée un fichier avec toutes tes données. Garde-le en lieu sûr : il n'est pas chiffré. L'import remplace tout.</p><div class="btns"><button class="ghost" data-act="export">Exporter</button><button class="ghost" data-act="import">Importer</button></div></div>
+ <div class="acts"><button type="button" class="cta" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dImport" aria-labelledby="tImport"><form method="dialog">
+ <h2 id="tImport">Remplacer tes données&nbsp;?</h2><p id="iText"></p>
+ <div class="acts"><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Remplacer</button></div>
+</form></dialog>
+
+<dialog id="dLogin" aria-labelledby="tLogin"><form method="dialog" novalidate>
+ <h2 id="tLogin">Se connecter</h2>
+ <label class="f">E-mail<input name="email" id="lMail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+ <label class="f">Mot de passe<input name="password" id="lPass" type="password" autocomplete="current-password"></label>
+ <p class="err" role="alert"></p>
+ <div class="acts"><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Se connecter</button></div>
+</form></dialog>
+
+<dialog id="dChoice" aria-labelledby="tChoice">
+ <h2 id="tChoice">Quelles données garder&nbsp;?</h2>
+ <p>Ton compte contient déjà des données, et cet appareil en a d'autres.</p>
+ <div class="stack"><button type="button" class="cta" data-choice="online">Garder celles de mon compte</button><button type="button" class="ghost" data-choice="merge">Garder les deux</button><button type="button" class="ghost" data-close>Annuler la connexion</button></div>
+ <p class="mut">Avec « Garder les deux », une dépense saisie des deux côtés apparaîtra en double.</p>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status"><span></span><button type="button" hidden>Annuler</button></div>
+<noscript>Cette appli a besoin de JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
