@@ -1,5 +1,5 @@
 // À changer à chaque nouvelle version : c'est ce qui prévient les applis déjà ouvertes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'depenses-' + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'calc.js', 'sync.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-180.png'];
 

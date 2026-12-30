@@ -1,5 +1,5 @@
 // Synchronisation : chaque appareil garde ses données et les fusionne avec Supabase.
-// Pour chaque élément (dépense, dépense fixe, budget, revenus), la modification la plus récente gagne.
+// Pour chaque élément (ligne, montant, dépense), la modification la plus récente gagne.
 import * as C from './calc.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
@@ -15,8 +15,9 @@ export function merge(s, rows) {
   const remote = new Map(rows.map(r => [r.id, r])), mine = new Map(Object.values(C.KINDS).flatMap(k => s[k].map(x => [x.id, x]))); let changed = false;
   for (const r of rows) {
     const rec = fromRow(r); if (!rec) continue; const old = mine.get(rec.id);
-    if (!old) { s[C.KINDS[r.kind]].push(rec); changed = true; } else if (rec.updated > old.updated) { Object.assign(old, rec); changed = true; }
+    if (!old) { s[C.KINDS[r.kind]].push(rec); changed = true; } else if (rec.updated > old.updated) { for (const k of Object.keys(old)) delete old[k]; Object.assign(old, rec); changed = true; }
   }
+  if (C.upgrade(s)) changed = true; // un autre appareil a pu envoyer l'ancienne forme
   return { changed, push: toRows(s).filter(r => !remote.has(r.id) || remote.get(r.id).updated < r.updated) };
 }
 
@@ -77,7 +78,7 @@ async function once() {
   const { uid } = await fresh(), rows = await pull();
   if (localStorage.getItem(LINK) !== uid) {
     const known = new Set(rows.map(r => r.id)), online = rows.some(r => !r.deleted);
-    if (online && C.hasData(app.get()) && ![...app.get().expenses, ...app.get().fixed].some(x => known.has(x.id))) {
+    if (online && C.hasData(app.get()) && ![...app.get().expenses, ...app.get().fixed].some(x => !/^(cat-|revenus$|epargne$)/.test(x.id) && known.has(x.id))) {
       const choice = await app.ask();
       if (!choice) { localStorage.removeItem(SESSION); throw new Failure('out', ''); }
       if (choice === 'online') app.reset();

@@ -30,52 +30,48 @@
 
 <dialog id="dExpense" aria-labelledby="tExpense"><form method="dialog" novalidate>
  <h2 id="tExpense"></h2>
- <label class="f">Montant en €<input class="big" name="amount" id="xAmount" inputmode="decimal" autocomplete="off" placeholder="0"></label>
- <fieldset><legend>Catégorie</legend><div class="cats" data-cats></div></fieldset>
- <label class="f">Note (facultatif)<input name="note" id="xNote" maxlength="60" autocomplete="off"></label>
- <label class="f">Date<input name="date" id="xDate" type="date"></label>
+ <label class="f">Montant en €<input class="big" name="amount" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+ <label class="f">Ligne du budget<select name="line"></select></label>
+ <label class="f" hidden>Nom de cette dépense<input name="name2" maxlength="40" autocomplete="off" placeholder="Billet de train"></label>
+ <label class="f">Détail (facultatif)<input name="note" maxlength="60" autocomplete="off" placeholder="Supermarché"></label>
+ <label class="f">Date<input name="date" type="date"></label>
  <p class="err" role="alert"></p>
  <div class="acts"><button type="button" class="del" data-del>Supprimer</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
 </form></dialog>
 
-<dialog id="dFixed" aria-labelledby="tFixed"><form method="dialog" novalidate>
- <h2 id="tFixed"></h2><p class="mut" id="fNote"></p>
- <label class="f">Nom<input name="name" maxlength="40" autocomplete="off" placeholder="Loyer"></label>
- <div class="pair"><label class="f">Montant en €<input name="amount" inputmode="decimal" autocomplete="off" placeholder="620"></label><label class="f">Jour du mois<input name="day" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="1"></label></div>
- <fieldset><legend>Catégorie</legend><div class="cats" data-cats></div></fieldset>
- <label class="f" id="fFrom">À partir de<select name="from"></select></label>
+<dialog id="dLine" aria-labelledby="tLine"><form method="dialog" novalidate>
+ <h2 id="tLine"></h2>
+ <button type="button" class="ghost" id="lnSame" style="width:100%"></button>
+ <label class="f">Nom de la ligne<input name="name" maxlength="40" autocomplete="off"></label>
+ <div class="pair"><label class="f">Prévu en €<input name="prev" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">Part des revenus, en %<input name="rate" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">Réel en €<input name="real" inputmode="decimal" autocomplete="off"></label></div>
+ <label class="f">Jour du mois (facultatif)<input name="day" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Exemple : 7"></label>
+ <p class="mut" id="lnHelp" style="margin-top:8px"></p>
+ <label class="f">Note (facultatif)<input name="note" maxlength="80" autocomplete="off"></label>
+ <label class="check"><input type="checkbox" name="once"><span>Changer le prévu seulement pour ce mois</span></label>
+ <p class="mut" id="lnWhen" style="margin-top:8px"></p>
  <p class="err" role="alert"></p>
- <div class="acts"><button type="button" class="del" data-del>Arrêter</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
+ <div class="acts"><button type="button" class="del" data-del>Retirer</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
 </form></dialog>
 
-<dialog id="dStop" aria-labelledby="tStop">
- <h2 id="tStop"></h2>
- <div class="stack"><button type="button" class="cta" id="stopKeep">Arrêter et garder l'historique</button><button type="button" class="ghost" id="stopErase"></button><button type="button" class="ghost" data-close>Annuler</button></div>
- <p class="mut" id="stopNote"></p>
-</dialog>
-
-<dialog id="dBudget" aria-labelledby="tBudget"><form method="dialog" novalidate>
- <h2 id="tBudget"></h2>
- <label class="f">Limite par mois en €<input name="amount" inputmode="decimal" autocomplete="off" placeholder="150"></label>
- <p class="mut" id="bNote"></p>
- <p class="err" role="alert"></p>
- <div class="acts"><button type="button" class="del" data-del>Enlever</button><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
-</form></dialog>
-
-<dialog id="dPlan" aria-labelledby="tPlan"><form method="dialog" novalidate>
- <h2 id="tPlan">Revenus et épargne</h2><p class="mut" id="pNote"></p>
- <label class="f">Ce que je gagne par mois en €<input name="income" inputmode="decimal" autocomplete="off" placeholder="1 850"></label>
- <label class="f">Ce que je veux mettre de côté en €<input name="saving" inputmode="decimal" autocomplete="off" placeholder="200"></label>
- <label class="check"><input type="checkbox" name="once"><span>Seulement pour ce mois-là</span></label>
+<dialog id="dStart" aria-labelledby="tStart"><form method="dialog" novalidate>
+ <h2 id="tStart"></h2>
+ <label class="f">Montant en €<input name="start" autocomplete="off" placeholder="0"></label>
+ <p class="mut" style="margin-top:8px">Ce qu'il y avait sur ton compte juste avant l'arrivée du salaire.</p>
+ <button type="button" class="ghost" id="stFill" style="width:100%;margin-top:12px"></button>
  <p class="err" role="alert"></p>
  <div class="acts"><button type="button" class="ghost" data-close>Annuler</button><button class="cta">Enregistrer</button></div>
 </form></dialog>
 
+<dialog id="dRemove" aria-labelledby="tRemove">
+ <h2 id="tRemove"></h2>
+ <div class="stack"><button type="button" class="cta" id="rmLater"></button><button type="button" class="ghost" id="rmNow"></button><button type="button" class="ghost" id="rmErase"></button><button type="button" class="ghost" data-close>Annuler</button></div>
+ <p class="mut" id="rmNote"></p>
+</dialog>
+
 <dialog id="dSettings" aria-labelledby="tSettings">
  <h2 id="tSettings">Réglages</h2>
- <h3 style="margin:0 0 4px;font-size:16px">Revenus et épargne</h3><p class="mut" id="setPlan"></p><div class="btns"><button class="ghost" data-act="plan">Modifier</button></div>
- <div class="sec"><h3>Synchronisation</h3><div id="syncCard"></div></div>
- <div class="sec"><h3>Mes données</h3><p class="mut">L'export crée un fichier avec toutes tes données. Garde-le en lieu sûr : il n'est pas chiffré. L'import remplace tout.</p><div class="btns"><button class="ghost" data-act="export">Exporter</button><button class="ghost" data-act="import">Importer</button></div></div>
+ <div><h3 style="margin:0 0 4px;font-size:16px">Synchronisation</h3><div id="syncCard"></div></div>
+ <div class="sec"><h3>Mes données</h3><p class="mut">L'export crée un fichier avec toutes tes données. Garde-le en lieu sûr : il n'est pas chiffré. L'import remplace tout, sauf un fichier de lignes, qui s'ajoute.</p><div class="btns"><button class="ghost" data-act="export">Exporter</button><button class="ghost" data-act="import">Importer</button></div></div>
  <div class="acts"><button type="button" class="cta" data-close>Fermer</button></div>
 </dialog>
 
