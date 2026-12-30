@@ -67,19 +67,21 @@ export function rowsOf(s, month, today) {
     const p = plan.get(l.id), prev = p ? p.prev : l.amount, day = p ? p.day : l.day;
     return { ...l, prev, day, date: day ? `${month}-${pad(Math.min(day, daysIn(month)))}` : '' };
   });
-  const income = rows.filter(r => r.sec === 'rev').reduce((t, r) => t + r.prev, 0);
-  for (const r of rows) {
-    if (r.id === EPARGNE) r.prev = Math.round(income * rateOf(s, month) / 1e6);
+  // plan : le prévu utilisé dans les totaux. Sans prévu, on prend le réel, pour ne pas compter zéro.
+  const fill = r => {
     const typed = own.get(r.id)?.real ?? null;
     r.auto = !!(SEC[r.sec].once && typed === null && r.date && r.date <= today && r.prev);
     r.real = SEC[r.sec].once ? typed ?? (r.auto ? r.prev : null) : spent.get(r.id) ?? null;
-  }
+    r.plan = r.prev || r.real || 0;
+  };
+  rows.filter(r => r.id !== EPARGNE).forEach(fill);
+  const saving = rows.find(r => r.id === EPARGNE); saving.prev = Math.round(rows.filter(r => r.sec === 'rev').reduce((t, r) => t + r.plan, 0) * rateOf(s, month) / 1e6); fill(saving);
   return rows.sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
 }
 // Le « Résumé du mois ». Chaque montant est un couple [prévu, réel].
 export function summary(s, month, today) {
   const rows = rowsOf(s, month, today), start = startOf(s, month), tot = {};
-  for (const { id } of SECS) { const l = rows.filter(r => r.sec === id); tot[id] = [l.reduce((t, r) => t + r.prev, 0), l.reduce((t, r) => t + (r.real || 0), 0)]; }
+  for (const { id } of SECS) { const l = rows.filter(r => r.sec === id); tot[id] = [l.reduce((t, r) => t + r.plan, 0), l.reduce((t, r) => t + (r.real || 0), 0)]; }
   const add = (...ids) => [0, 1].map(i => ids.reduce((t, id) => t + tot[id][i], 0)), minus = (a, ...b) => a.map((v, i) => v - b.reduce((t, x) => t + x[i], 0));
   const current = add('fix', 'abo', 'vie', 'loi'), avail = tot.rev.map(v => v + start), before = minus(avail, current, tot.exc), after = minus(before, tot.epa);
   const todo = rows.filter(r => (r.sec === 'fix' || r.sec === 'abo') && r.real === null && r.prev).sort((a, b) => (a.date || '9') < (b.date || '9') ? -1 : (a.date || '9') > (b.date || '9') ? 1 : 0);
@@ -128,7 +130,7 @@ export function upgrade(s) {
     }
     turn(p, { month: p.month, start: 0, rate: income ? Math.min(1e6, Math.round(saving / income * 1e6)) : 0 });
   }
-  for (const e of s.expenses) if (!e.line) turn(e, { date: e.date, amount: e.amount, note: e.note, line: catLine(e.cat, 0, e.updated) });
+  for (const e of s.expenses) if (!e.line) turn(e, { date: e.date, amount: e.amount, note: e.note, line: e.deleted ? 'cat-' + e.cat : catLine(e.cat, 0, e.updated) });
   return changed;
 }
 

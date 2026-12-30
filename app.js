@@ -104,13 +104,14 @@ function resume(main) {
 /* ---------- Onglet 2 : Budget ---------- */
 const gapText = r => {
   if (r.real === null) return SEC[r.sec].once && r.prev ? `<span class="mut">${r.day && month >= thisMonth() ? 'à venir' : 'à noter'}</span>` : '';
-  const d = r.real - r.prev; return !d ? '<span class="mut">=</span>' : `<span class="${C.isBad(r.sec, r.prev, r.real) ? 'bad' : ''}">${d > 0 ? '+' : ''}${money(d)}</span>`;
+  if (!r.prev && r.real && !SEC[r.sec].once) return '<span class="mut">non prévu</span>';
+  const d = r.real - r.plan; return !d ? '<span class="mut">=</span>' : `<span class="${C.isBad(r.sec, r.plan, r.real) ? 'bad' : ''}">${d > 0 ? '+' : ''}${Math.abs(d) < 100000 ? money(d) : minus(eur0(d))}</span>`;
 };
 function budget(main) {
   if (!C.hasData(state)) { main.innerHTML = welcome(); return; }
   const s = C.summary(state, month, today()), next = month > thisMonth();
   const line = r => { const once = SEC[r.sec].once, notes = [once && r.day ? `Le ${nth(r.day)} du mois.` : '', r.id === C.EPARGNE ? `${pct(C.rateOf(state, month) / 1e6)} des revenus prévus.` : '', r.note].filter(Boolean).join(' ');
-    return `<button class="ln" data-line="${r.id}"><span>${esc(r.name)}</span><span>${r.prev ? eur(r.prev) : '<span class="mut">–</span>'}</span><span>${r.real === null ? '<span class="mut">–</span>' : eur(r.real)}</span><span>${gapText(r)}</span>${notes ? `<small>${esc(notes)}</small>` : ''}</button>`; };
+    return `<button class="ln" data-line="${r.id}"><span>${esc(r.name)}</span><span>${r.prev ? eur(r.prev) : `<span class="mut">${r.plan ? eur(r.plan) : '–'}</span>`}</span><span>${r.real === null ? '<span class="mut">–</span>' : eur(r.real)}</span><span>${gapText(r)}</span>${notes ? `<small>${esc(notes)}</small>` : ''}</button>`; };
   main.innerHTML = monthBar() + (next ? `<p class="mut fresh">Tes lignes et montants prévus sont repris. Les dépenses exceptionnelles repartent à zéro.</p>` : '') + `<div class="cols2">${C.SECS.map(b => { const l = s.rows.filter(r => r.sec === b.id), [p, r] = s.tot[b.id];
     return `<section class="glass card sect s-${b.id}" id="b-${b.id}"><h2>${dot(b.id)}${b.name}</h2><div class="hd" aria-hidden="true"><span></span><span>Prévu</span><span>Réel</span><span>Écart</span></div>
     ${l.map(line).join('') || `<p class="mut none">Aucune ligne ${b.id === 'exc' ? 'pour ce mois' : "pour l'instant"}.</p>`}
@@ -227,7 +228,7 @@ function openLine(id, sec) {
   const typed = r ? C.cellOf(state, month, id)?.real ?? null : null; f.real.value = typed === null ? '' : field(typed); f.real.placeholder = r?.auto ? field(r.prev) + ' (compté)' : 'Pas encore';
   label(f.prev).hidden = epa; label(f.rate).hidden = !epa; label(f.real).hidden = !once; label(f.day).hidden = !once; label(f.once).hidden = !r || sec === 'exc' || month === '';
   $('lnSame').hidden = !once || !r || !r.prev || r.real !== null; $('lnSame').textContent = r ? `Réglé comme prévu : ${eur(r.prev)}` : '';
-  $('lnHelp').textContent = once ? (epa ? 'Le pourcentage est calculé sur les revenus prévus. Indique le réel une fois le virement fait.' : 'Avec un jour, le montant prévu est compté tout seul à partir de cette date. Indique le réel seulement s\'il est différent.') : 'Le réel est le total des dépenses que tu notes sur cette ligne avec le bouton +.';
+  $('lnHelp').textContent = once ? (epa ? 'Le pourcentage est calculé sur les revenus prévus. Indique le réel une fois le virement fait.' : 'Avec un jour, le montant prévu est compté tout seul à partir de cette date. Indique le réel seulement s\'il est différent. Si le prévu est vide, le réel sert de prévu.') : 'Le réel est le total des dépenses que tu notes sur cette ligne avec le bouton +.';
   $('lnWhen').textContent = sec === 'exc' ? `Seulement en ${monthName(month).toLowerCase()}.` : `Le prévu compte à partir de ${monthName(month).toLowerCase()}. Les mois d'avant ne bougent pas.`;
   open('dLine', r ? r.name : `Nouvelle ligne : ${SEC[sec].name.toLowerCase()}`, r && !epa && !r.lost);
 }
